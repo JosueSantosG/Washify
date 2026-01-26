@@ -8,17 +8,18 @@ It uses a completely mocked backend implementation to simulate server latency an
 *   **Role-based Architecture:** Distinct flows for Clients and Washers.
 *   **Mock Backend:** Simulated latency and database using in-memory lists.
 *   **Clean Architecture:** Strict separation of concerns (Domain, Data, Presentation).
-*   **Map Integration:** Uses `flutter_map` (OpenStreetMap) to avoid API keys requirements for the MVP.
+*   **Map Integration:** Uses `google_maps_flutter` for high-quality map rendering.
 *   **State Management:** Uses `Provider` for simple and effective state management.
 
 ## Getting Started
 
 1.  Ensure you have Flutter installed.
-2.  Get dependencies:
+2.  **Configure Google Maps API Key**: See `SETUP_GOOGLE_MAPS.md`.
+3.  Get dependencies:
     ```bash
     flutter pub get
     ```
-3.  Run the app:
+4.  Run the app:
     ```bash
     flutter run
     ```

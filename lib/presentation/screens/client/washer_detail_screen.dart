@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../domain/entities/washer_profile.dart';
 import 'create_service_screen.dart';
 
@@ -11,36 +10,32 @@ class WasherDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Convert latlong2 (Domain) to GoogleMaps LatLng (UI)
+    final googleLocation = LatLng(washer.location.latitude, washer.location.longitude);
+
     return Scaffold(
       appBar: AppBar(title: Text(washer.name)),
       body: Column(
         children: [
           SizedBox(
             height: 300,
-            child: FlutterMap(
-              options: MapOptions(
-                initialCenter: washer.location,
-                initialZoom: 15.0,
-                interactionOptions: const InteractionOptions(
-                  flags: InteractiveFlag.none, // Static map
-                ),
+            child: GoogleMap(
+              initialCameraPosition: CameraPosition(
+                target: googleLocation,
+                zoom: 15.0,
               ),
-              children: [
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.example.washapp',
+              zoomGesturesEnabled: false,
+              scrollGesturesEnabled: false,
+              tiltGesturesEnabled: false,
+              rotateGesturesEnabled: false,
+              zoomControlsEnabled: false,
+              myLocationButtonEnabled: false,
+              markers: {
+                Marker(
+                  markerId: const MarkerId('washer_loc'),
+                  position: googleLocation,
                 ),
-                MarkerLayer(
-                  markers: [
-                    Marker(
-                      point: washer.location,
-                      width: 80,
-                      height: 80,
-                      child: const Icon(Icons.location_on, color: Colors.red, size: 40),
-                    ),
-                  ],
-                ),
-              ],
+              },
             ),
           ),
           Expanded(

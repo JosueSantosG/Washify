@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:latlong2/latlong.dart' as latlong; // Alias to avoid conflict if any, though GoogleMap uses its own LatLng
 import 'package:provider/provider.dart';
 import '../../core/enums.dart';
 import '../../domain/entities/wash_service.dart';
@@ -23,33 +23,26 @@ class WasherMapScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Fallback location if null (CDMX center)
-    final targetLocation = service.addressLocation ?? LatLng(19.432608, -99.133209);
+    final latlong.LatLng domainLocation = service.addressLocation ?? const latlong.LatLng(19.432608, -99.133209);
+    final googleLocation = LatLng(domainLocation.latitude, domainLocation.longitude);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Navigation')),
       body: Stack(
         children: [
-          FlutterMap(
-            options: MapOptions(
-              initialCenter: targetLocation,
-              initialZoom: 15.0,
+          GoogleMap(
+            initialCameraPosition: CameraPosition(
+              target: googleLocation,
+              zoom: 15.0,
             ),
-            children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.example.washapp',
+            markers: {
+              Marker(
+                markerId: const MarkerId('destination'),
+                position: googleLocation,
               ),
-              MarkerLayer(
-                markers: [
-                  Marker(
-                    point: targetLocation,
-                    width: 80,
-                    height: 80,
-                    child: const Icon(Icons.location_on, color: Colors.blue, size: 40),
-                  ),
-                ],
-              ),
-            ],
+            },
+            myLocationButtonEnabled: true,
+            myLocationEnabled: true, // Needs permission handling in real app
           ),
           Positioned(
             bottom: 30,
